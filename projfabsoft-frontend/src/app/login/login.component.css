@@ -1,17 +1,3 @@
-html, body {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  background: #181f2a !important;
-}
-
-body {
-  min-height: 100vh;
-  background: #fff !important;
-  display: flex;
-  flex-direction: column;
-}
-
 .login-bg {
   min-height: calc(100vh - 56px);
   display: flex;
@@ -41,11 +27,6 @@ body {
   text-align: center;
 }
 
-.input-group {
-  position: relative;
-  width: 100%;
-}
-
 .login-input {
   width: 100%;
   border-radius: 30px !important; /* borda totalmente arredondada */
@@ -70,35 +51,10 @@ body {
   opacity: 1;
 }
 
-.input-group-text.login-icon {
-  background: #232b38;
-  border: none;
-  border-radius: 30px;
-  color: #aaa;
-  font-size: 1.2rem;
-  padding-right: 18px;
-  padding-left: 12px;
-  display: flex;
-  align-items: center;
-}
-
-.login-options {
-  width: 100%;
-}
-
-.login-options label,
-.forgot-link {
-  color: #fff !important;
-  font-size: 0.98rem;
-}
-
-.forgot-link {
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.forgot-link:hover {
-  color: #3571ff;
+.login-erro {
+  color: #ff6b6b;
+  text-align: center;
+  margin-bottom: 8px;
 }
 
 .login-btn {
@@ -118,17 +74,13 @@ body {
   background: #2856c7;
 }
 
-.logo-musicplayer {
+.link-cadastro {
   color: #fff;
-  font-weight: bold;
-  font-size: 1.5rem;
-  letter-spacing: 1px;
+  font-size: 0.98rem;
   text-decoration: none;
+  transition: color 0.2s;
 }
 
-.register-link {
-  color: #fff;
-  text-align: center;
-  width: 100%;
-  margin-top: 1rem;
+.link-cadastro:hover {
+  color: #3571ff;
 }

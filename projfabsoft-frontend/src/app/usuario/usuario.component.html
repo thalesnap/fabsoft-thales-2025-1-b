@@ -1,6 +1,6 @@
 <main class="container">
-    <h2>Usuarios</h2>
-    <a (click)="novo()" class="btn btn-primary">Novo</a>
+    <h2>Usuários</h2>
+    <button type="button" (click)="novo()" class="btn btn-primary">Novo</button>
     <table class="table">
         <thead>
             <tr>
@@ -16,8 +16,8 @@
                 <td>{{umUsuario.nome}}</td>
                 <td>{{umUsuario.email}}</td>
                 <td>
-                    <a (click)="alterar(umUsuario)" class="btn btn-secondary">Alterar</a>
-                    <a (click)="abrirConfirmacao(umUsuario)" class="btn btn-danger">Excluir</a>
+                    <button type="button" (click)="alterar(umUsuario)" class="btn btn-secondary">Alterar</button>
+                    <button type="button" (click)="abrirConfirmacao(umUsuario)" class="btn btn-danger">Excluir</button>
                 </td>
             </tr>
         </tbody>
@@ -28,10 +28,10 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Excluir cliente</h5>
+                    <h5 class="modal-title">Excluir usuário</h5>
                 </div>
                 <div class="modal-body">
-                    Confirma a exclusão do cliente?
+                    Confirma a exclusão do usuário?
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" (click)="fecharConfirmacao()">Cancelar</button>

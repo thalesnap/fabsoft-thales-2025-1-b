@@ -30,37 +30,42 @@ public class PlaylistController {
         return new ResponseEntity<>(listaPlaylists, HttpStatus.OK);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Playlist> getPlaylistId(@PathVariable Long id) {
+        var playlist = service.getById(id);
+        if (playlist == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return new ResponseEntity<>(playlist, HttpStatus.OK);
+    }
+
     @PostMapping
     public ResponseEntity<Playlist> postPlaylist(@RequestBody Playlist playlist) {
-        if (playlist == null) {
+        if (playlist.getId() != 0) {
             return ResponseEntity.badRequest().build();
         }
-        if (playlist.getId() == 0) {
-            service.save(playlist);
-            return new ResponseEntity<>(playlist, HttpStatus.OK);
-        }
-        return ResponseEntity.badRequest().build();
+        var salvo = service.save(playlist);
+        return new ResponseEntity<>(salvo, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-public ResponseEntity<Playlist> updatePlaylist(@PathVariable Long id, @RequestBody Playlist playlist) {
-    var existingPlaylist = service.getById(id);
-    if (existingPlaylist == null) {
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Playlist> putPlaylist(@PathVariable Long id, @RequestBody Playlist playlist) {
+        var playlistExistente = service.getById(id);
+        if (playlistExistente == null) {
+            return ResponseEntity.notFound().build();
+        }
+        playlist.setId(id);
+        var salvo = service.save(playlist);
+        return new ResponseEntity<>(salvo, HttpStatus.OK);
     }
-    playlist.setId(id); // Garante que o ID não será alterado
-    service.save(playlist);
-    return new ResponseEntity<>(playlist, HttpStatus.OK);
-}
 
-@DeleteMapping("/{id}")
-public ResponseEntity<Void> deletePlaylist(@PathVariable Long id) {
-    var existingPlaylist = service.getById(id);
-    if (existingPlaylist == null) {
-        return ResponseEntity.notFound().build();
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePlaylist(@PathVariable Long id) {
+        var playlistExistente = service.getById(id);
+        if (playlistExistente == null) {
+            return ResponseEntity.notFound().build();
+        }
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
-    service.delete(id);
-    return ResponseEntity.noContent().build();
-}
-
 }

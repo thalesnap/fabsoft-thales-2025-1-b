@@ -17,8 +17,7 @@ public class MusicaServiceImpl implements MusicaService {
 
     @Override
     public Musica save(Musica musica) {
-        repository.save(musica);
-        return musica;
+        return repository.save(musica);
     }
 
     @Override
@@ -28,10 +27,7 @@ public class MusicaServiceImpl implements MusicaService {
 
     @Override
     public Musica getById(Long id) {
-        var retorno = repository.findById(id);
-        if (retorno.isPresent())
-            return retorno.get();
-        return null;
+        return repository.findById(id).orElse(null);
     }
 
     @Override

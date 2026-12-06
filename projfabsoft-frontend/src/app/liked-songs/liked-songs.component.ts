@@ -1,44 +1,33 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MusicService } from '../music.service';
-
-interface Musica {
-  titulo: string;
-  artista: string;
-  album: string;
-  urlAudio: string;
-}
+import { Component } from '@angular/core';
+import { NgFor, NgIf } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PlayerService } from '../service/player.service';
+import { Faixa } from '../model/faixa';
 
 @Component({
   selector: 'app-liked-songs',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [NgFor, NgIf],
   templateUrl: './liked-songs.component.html',
   styleUrl: './liked-songs.component.css'
 })
-export class LikedSongsComponent implements OnInit {
-  likedSongs: Musica[] = [];
-  musicaTocando: Musica | null = null;
+export class LikedSongsComponent {
+  likedSongs: Faixa[] = [];
+  musicaTocando: Faixa | null = null;
 
-  constructor(private musicService: MusicService) {}
-
-  ngOnInit() {
-    this.likedSongs = this.musicService.getLikedSongs();
-    this.musicService.likedSongs$.subscribe(likedSongs => {
-      this.likedSongs = likedSongs;
-    });
-    this.musicService.musicaTocando$.subscribe(musica => {
-      this.musicaTocando = musica;
-    });
+  constructor(private playerService: PlayerService) {
+    this.playerService.likedSongs$
+      .pipe(takeUntilDestroyed())
+      .subscribe(lista => this.likedSongs = lista);
+    this.playerService.musicaTocando$
+      .pipe(takeUntilDestroyed())
+      .subscribe(faixa => this.musicaTocando = faixa);
   }
 
-  tocar(musica: Musica) {
-    this.musicService.setMusicaTocando(musica);
+  tocar(faixa: Faixa) {
+    this.playerService.setMusicaTocando(faixa);
   }
 
-  descurtirMusica(musica: Musica) {
-    const updatedLikedSongs = this.likedSongs.filter(s => s.titulo !== musica.titulo || s.artista !== musica.artista);
-    this.musicService.setLikedSongs(updatedLikedSongs);
+  descurtirMusica(faixa: Faixa) {
+    this.playerService.descurtir(faixa);
   }
 }

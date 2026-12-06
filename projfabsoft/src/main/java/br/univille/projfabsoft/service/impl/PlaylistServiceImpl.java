@@ -17,8 +17,7 @@ public class PlaylistServiceImpl implements PlaylistService {
 
     @Override
     public Playlist save(Playlist playlist) {
-        repository.save(playlist);
-        return playlist;
+        return repository.save(playlist);
     }
 
     @Override
@@ -28,10 +27,7 @@ public class PlaylistServiceImpl implements PlaylistService {
 
     @Override
     public Playlist getById(Long id) {
-        var retorno = repository.findById(id);
-        if (retorno.isPresent())
-            return retorno.get();
-        return null;
+        return repository.findById(id).orElse(null);
     }
 
     @Override

@@ -9,6 +9,7 @@ import { MusicaComponent } from './musica/musica.component';
 import { LikedSongsComponent } from './liked-songs/liked-songs.component';
 import { ProfileComponent } from './profile/profile.component';
 import { PlayerHomeComponent } from './player-home/player-home.component';
+import { authGuard } from './guard/auth.guard';
 
 export const routes: Routes = [
   { path: 'musicas', component: MusicaComponent },
@@ -20,6 +21,7 @@ export const routes: Routes = [
   {
     path: 'player',
     component: PlayerComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', component: PlayerHomeComponent }, // /player exibe o PlayerHomeComponent
       { path: 'liked-songs', component: LikedSongsComponent },

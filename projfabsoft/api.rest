@@ -1,6 +1,9 @@
 ### API USUARIO - GET
 GET http://localhost:8080/api/v1/usuarios
 
+### API USUARIO - GET POR ID
+GET http://localhost:8080/api/v1/usuarios/1
+
 ### API USUARIO - POST
 POST http://localhost:8080/api/v1/usuarios
 Content-Type: application/json
@@ -9,24 +12,28 @@ Content-Type: application/json
     "nome": "thales1",
     "email": "thales@gmail.com",
     "senha": "senhaa123abc"
-    
 }
 
-### API USUARIO - PUT
-PUT  http://localhost:8080/api/v1/usuarios/1
+### API USUARIO - LOGIN
+POST http://localhost:8080/api/v1/usuarios/login
+Content-Type: application/json
+
+{
+    "email": "thales@gmail.com",
+    "senha": "senhaa123abc"
+}
+
+### API USUARIO - PUT (sem senha mantém a atual)
+PUT http://localhost:8080/api/v1/usuarios/1
 Content-Type: application/json
 
 {
     "nome": "thales1 novo",
-    "email": "thales@gmail.com",
-    "senha": "senhaa123abc"
-    
+    "email": "thales@gmail.com"
 }
 
 ### API USUARIO - DELETE
-DELETE  http://localhost:8080/api/v1/usuarios/1
-Content-Type: application/json
-
+DELETE http://localhost:8080/api/v1/usuarios/1
 
 
 ### API ARTISTA - GET
@@ -37,7 +44,7 @@ POST http://localhost:8080/api/v1/artistas
 Content-Type: application/json
 
 {
-    "nome": "Ozzy Ousbourne",
+    "nome": "Ozzy Osbourne",
     "senha": "senha123"
 }
 
@@ -46,13 +53,12 @@ PUT http://localhost:8080/api/v1/artistas/1
 Content-Type: application/json
 
 {
-    "nome": "Ozzy Ousbourne novo",
+    "nome": "Ozzy Osbourne novo",
     "senha": "novaSenha123"
 }
 
 ### API ARTISTA - DELETE
 DELETE http://localhost:8080/api/v1/artistas/1
-Content-Type: application/json
 
 
 ### API GENERO - GET
@@ -76,35 +82,34 @@ Content-Type: application/json
 
 ### API GENERO - DELETE
 DELETE http://localhost:8080/api/v1/generos/1
-Content-Type: application/json
 
 
 ### API MUSICA - GET
 GET http://localhost:8080/api/v1/musicas
 
+### API MUSICA - GET POR ID
+GET http://localhost:8080/api/v1/musicas/1
+
 ### API MUSICA - POST
 POST http://localhost:8080/api/v1/musicas
 Content-Type: application/json
 
-
 {
-  "nome": "You Got It",
-  "urlArquivo": "/musicas/YouGotIt.mp3"
+    "nome": "You Got It",
+    "urlArquivo": "/musicas/YouGotIt.mp3"
 }
-
 
 ### API MUSICA - PUT
 PUT http://localhost:8080/api/v1/musicas/3
 Content-Type: application/json
 
 {
-  "nome": "Quase Sem Querer",
-  "urlArquivo": "/musicas/QuaseSemQuerer.mp3",
+    "nome": "Quase Sem Querer",
+    "urlArquivo": "/musicas/QuaseSemQuerer.mp3"
 }
 
 ### API MUSICA - DELETE
 DELETE http://localhost:8080/api/v1/musicas/1
-Content-Type: application/json
 
 
 ### API PLAYLIST - GET
@@ -116,14 +121,10 @@ Content-Type: application/json
 
 {
     "nome": "Minha Playlist Rock",
-    "usuarioId": 1,
+    "usuario": { "id": 1 },
     "musicas": [
-        {
-            "id": 1
-        },
-        {
-            "id": 2
-        }
+        { "id": 1 },
+        { "id": 2 }
     ]
 }
 
@@ -133,18 +134,12 @@ Content-Type: application/json
 
 {
     "nome": "Minha Playlist Rock Atualizada",
-    "usuarioId": 1,
+    "usuario": { "id": 1 },
     "musicas": [
-        {
-            "id": 1
-        },
-        {
-            "id": 3
-        }
+        { "id": 1 },
+        { "id": 3 }
     ]
 }
 
 ### API PLAYLIST - DELETE
 DELETE http://localhost:8080/api/v1/playlists/1
-Content-Type: application/json
-

@@ -1,14 +1,23 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { Usuario } from '../model/usuario';
+import { UsuarioService } from '../service/usuario.service';
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
-export class ProfileComponent {
-  userName: string = 'Usuário Exemplo';
-  userEmail: string = 'exemplo@exemplo.com';
+export class ProfileComponent implements OnInit {
+  usuario: Usuario = new Usuario();
+
+  constructor(private usuarioService: UsuarioService) {}
+
+  ngOnInit() {
+    const id = localStorage.getItem('currentUserId');
+    if (id) {
+      this.usuarioService.getUsuarioById(+id).subscribe(usuario => {
+        this.usuario = usuario;
+      });
+    }
+  }
 }

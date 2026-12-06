@@ -11,14 +11,13 @@ import br.univille.projfabsoft.service.UsuarioService;
 
 @Service
 public class UsuarioServiceImpl implements UsuarioService {
-    
+
     @Autowired
     private UsuarioRepository repository;
 
     @Override
     public Usuario save(Usuario usuario) {
-        repository.save(usuario);
-        return usuario;
+        return repository.save(usuario);
     }
 
     @Override
@@ -28,18 +27,19 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public Usuario getById(Long id) {
-        var retorno = repository.findById(id);
-        if(retorno.isPresent())
-            return retorno.get();
-        return null;
+        return repository.findById(id).orElse(null);
+    }
+
+    @Override
+    public Usuario getByEmail(String email) {
+        return repository.findByEmail(email);
     }
 
     @Override
     public Usuario delete(Long id) {
         var usuario = getById(id);
-        if(usuario != null)
+        if (usuario != null)
             repository.deleteById(id);
         return usuario;
     }
-
 }

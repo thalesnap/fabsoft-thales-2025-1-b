@@ -1,6 +1,7 @@
 <div class="main-content">
   <h2>Músicas Curtidas</h2>
-  <table class="music-table">
+  <p *ngIf="likedSongs.length === 0">Você ainda não curtiu nenhuma música.</p>
+  <table class="music-table" *ngIf="likedSongs.length > 0">
     <thead>
       <tr>
         <th>Artista</th>
@@ -10,7 +11,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let musica of likedSongs" (click)="tocar(musica)" [class.selected]="musica === musicaTocando">
+      <tr *ngFor="let musica of likedSongs" (click)="tocar(musica)" [class.selected]="musica.urlAudio === musicaTocando?.urlAudio">
         <td>{{ musica.artista }}</td>
         <td>{{ musica.titulo }}</td>
         <td>{{ musica.album }}</td>

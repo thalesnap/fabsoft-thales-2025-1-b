@@ -9,7 +9,7 @@
 - **Java 17+** com Spring Boot
 - Spring Data JPA
 - Banco de dados H2
-- REST API
+- REST API (documentação Swagger em `/swagger-ui.html`)
 
 ### Frontend
 - **Angular**
@@ -21,13 +21,13 @@
 ## Proposta de Projeto
 
  - Sistema para Escutar Músicas
-    - Cadastro de Usuario
-    - Cadastro de Musica
+    - Cadastro de Usuário
+    - Cadastro de Música
     - Cadastro de Artistas
-    - Cadastro de Genero
+    - Cadastro de Gênero
     - Criação de Playlists
-    - Controle de Musica(Pausar, Voltar, Avançar, Resumir, Volume)
-    - Sistema de Busca(Artisca, Genero, Musica, Playlist)
+    - Controle de Música (Pausar, Voltar, Avançar, Resumir, Volume)
+    - Sistema de Busca (Artista, Gênero, Música, Playlist)
 
 ---
 
@@ -75,7 +75,18 @@ cd projfabsoft
 cd projfabsoft-frontend
 npm install
 ng serve
+```
 
+- Frontend: http://localhost:4200
+- Backend: http://localhost:8080
+- Swagger: http://localhost:8080/swagger-ui.html
+- Console do H2: http://localhost:8080/bancodedados
+- Requisições de teste da API: `projfabsoft/api.rest` (extensão REST Client do VS Code)
 
+---
 
+## Observações
 
+- A senha é salva com BCrypt e nunca volta nas respostas da API. Usuários criados antes dessa mudança têm a senha em texto puro no banco e precisam ser cadastrados de novo.
+- O player usa uma lista fixa de músicas (`player-home.component.ts`) com os mp3 de `projfabsoft-frontend/public/assets`. A tela `/musicas` é o cadastro que usa o backend, com os arquivos de `projfabsoft/src/main/resources/static/musicas`. As duas ainda não estão ligadas.
+- Artista e Gênero já têm API, mas ainda não têm telas no frontend.

@@ -1,36 +1,40 @@
 import { Component, ViewChild, ElementRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { MusicService } from '../music.service';
-
-interface Musica {
-  titulo: string;
-  artista: string;
-  album: string;
-  urlAudio: string;
-}
+import { NgIf } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterModule } from '@angular/router';
+import { PlayerService } from '../service/player.service';
+import { Faixa } from '../model/faixa';
 
 @Component({
   selector: 'app-player',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [NgIf, RouterModule],
   templateUrl: './player.component.html',
   styleUrl: './player.component.css'
 })
 export class PlayerComponent {
-  musicaTocando: Musica | null = null;
+  musicaTocando: Faixa | null = null;
 
   @ViewChild('audioPlayer') audioPlayer!: ElementRef<HTMLAudioElement>;
 
-  constructor(private musicService: MusicService) {
-    this.musicService.musicaTocando$.subscribe(musica => {
-      this.musicaTocando = musica;
-      if (musica && this.audioPlayer) {
-        setTimeout(() => {
-          this.audioPlayer.nativeElement.load();
-          this.audioPlayer.nativeElement.play();
-        }, 0);
-      }
-    });
+  constructor(
+    private playerService: PlayerService,
+    private router: Router
+  ) {
+    this.playerService.musicaTocando$
+      .pipe(takeUntilDestroyed())
+      .subscribe(faixa => {
+        this.musicaTocando = faixa;
+        if (faixa && this.audioPlayer) {
+          setTimeout(() => {
+            this.audioPlayer.nativeElement.load();
+            this.audioPlayer.nativeElement.play();
+          }, 0);
+        }
+      });
+  }
+
+  sair() {
+    localStorage.removeItem('currentUserId');
+    this.router.navigate(['/']);
   }
 }

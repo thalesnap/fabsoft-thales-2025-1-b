@@ -30,34 +30,39 @@ public class GeneroController {
         return new ResponseEntity<>(listaGeneros, HttpStatus.OK);
     }
 
-    @PostMapping
-    public ResponseEntity<Genero> postGenero(@RequestBody Genero genero) {
+    @GetMapping("/{id}")
+    public ResponseEntity<Genero> getGeneroId(@PathVariable Long id) {
+        var genero = service.getById(id);
         if (genero == null) {
-            return ResponseEntity.badRequest().build();
-        }
-        if (genero.getId() == 0) {
-            service.save(genero);
-            return new ResponseEntity<>(genero, HttpStatus.OK);
-        }
-        return ResponseEntity.badRequest().build();
-    }
-
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Genero> updateGenero(@PathVariable Long id, @RequestBody Genero genero) {
-        var existingGenero = service.getById(id);
-        if (existingGenero == null) {
             return ResponseEntity.notFound().build();
         }
-        genero.setId(id); // Garante que o ID não será alterado
-        service.save(genero);
         return new ResponseEntity<>(genero, HttpStatus.OK);
     }
-    
+
+    @PostMapping
+    public ResponseEntity<Genero> postGenero(@RequestBody Genero genero) {
+        if (genero.getId() != 0) {
+            return ResponseEntity.badRequest().build();
+        }
+        var salvo = service.save(genero);
+        return new ResponseEntity<>(salvo, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Genero> putGenero(@PathVariable Long id, @RequestBody Genero genero) {
+        var generoExistente = service.getById(id);
+        if (generoExistente == null) {
+            return ResponseEntity.notFound().build();
+        }
+        genero.setId(id);
+        var salvo = service.save(genero);
+        return new ResponseEntity<>(salvo, HttpStatus.OK);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteGenero(@PathVariable Long id) {
-        var existingGenero = service.getById(id);
-        if (existingGenero == null) {
+        var generoExistente = service.getById(id);
+        if (generoExistente == null) {
             return ResponseEntity.notFound().build();
         }
         service.delete(id);

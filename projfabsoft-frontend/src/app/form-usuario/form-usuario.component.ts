@@ -1,20 +1,19 @@
 import { Component } from '@angular/core';
+import { NgIf } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { Usuario } from '../model/usuario';
 import { UsuarioService } from '../service/usuario.service';
-import { HttpClientModule } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute, ParamMap } from '@angular/router';
 
 @Component({
   selector: 'app-form-usuario',
-  imports: [HttpClientModule, CommonModule, FormsModule],
+  imports: [FormsModule, RouterLink, NgIf],
   templateUrl: './form-usuario.component.html',
-  styleUrl: './form-usuario.component.css',
-  providers: [UsuarioService, Router]
+  styleUrl: './form-usuario.component.css'
 })
 export class FormUsuarioComponent {
   usuario: Usuario = new Usuario();
+  erro: string = '';
 
   constructor(
     private usuarioService: UsuarioService,
@@ -23,27 +22,24 @@ export class FormUsuarioComponent {
   ) {
     const id = this.activeRouter.snapshot.paramMap.get('id');
     if (id) {
-      this.usuarioService.getUsuarioById(id).subscribe(usuario => {
+      this.usuarioService.getUsuarioById(+id).subscribe(usuario => {
         this.usuario = usuario;
       });
     }
   }
 
   salvar() {
-    this.usuarioService.saveUsuario(this.usuario).subscribe(
-      (resultado: any) => {
-        localStorage.setItem('currentUserId', resultado.id?.toString() || '');
-        // Forçar reinicialização do roteador
-        this.router.navigate(['/usuarios']).then(() => {
-          console.log('Redirecionado para /player após cadastro');
-          // Forçar recarregamento da rota
-          this.router.navigated = false;
-          this.router.navigate(['/usuarios']);
-        }).catch(err => {
-          console.error('Erro na navegação:', err);
-        });
+    const cadastroNovo = !this.usuario.id;
+    this.usuarioService.saveUsuario(this.usuario).subscribe({
+      next: () => {
+        // conta nova vai para o login, edição volta para a lista
+        this.router.navigate([cadastroNovo ? '/login' : '/usuarios']);
       },
-      error => console.error('Erro ao salvar usuário:', error)
-    );
+      error: err => {
+        this.erro = err.status === 409
+          ? 'Esse email já está cadastrado.'
+          : 'Erro ao salvar o usuário.';
+      }
+    });
   }
 }

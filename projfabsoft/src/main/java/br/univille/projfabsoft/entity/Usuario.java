@@ -1,5 +1,7 @@
 package br.univille.projfabsoft.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,11 +14,15 @@ public class Usuario {
     private long id;
     private String nome;
     private String email;
+
+    // a senha entra pelo JSON mas nunca sai nas respostas
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
-    private String fotoUrl; // Adiciona o campo para a URL da foto
+
+    private String fotoUrl;
 
     // Getters e Setters
-    public Long getId() {
+    public long getId() {
         return id;
     }
 

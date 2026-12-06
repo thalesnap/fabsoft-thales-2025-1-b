@@ -23,7 +23,7 @@ public class Playlist {
     private List<Musica> musicas;
 
     // Getters e Setters
-    public Long getId() {
+    public long getId() {
         return id;
     }
 
