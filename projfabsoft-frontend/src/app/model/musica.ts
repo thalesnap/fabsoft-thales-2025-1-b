@@ -1,5 +1,5 @@
 export class Musica {
-  id?: number;
+  id: number = 0;
   nome: string = '';
   urlArquivo: string = '';
 }

@@ -1,17 +1,14 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { Musica } from '../model/musica';
 import { MusicaService } from '../service/musica.service';
-import { Router, ActivatedRoute } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-form-musica',
-  imports: [HttpClientModule, CommonModule, FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './form-musica.component.html',
-  styleUrl: './form-musica.component.css',
-  providers: [MusicaService, Router]
+  styleUrl: './form-musica.component.css'
 })
 export class FormMusicaComponent {
   musica: Musica = new Musica();
@@ -23,26 +20,19 @@ export class FormMusicaComponent {
   ) {
     const id = this.activeRouter.snapshot.paramMap.get('id');
     if (id) {
-      this.musicaService.getMusicaById(+id).subscribe(m => {
-        this.musica = m;
+      this.musicaService.getMusicaById(+id).subscribe(musica => {
+        this.musica = musica;
       });
     }
   }
 
-salvar() {
-  if (!this.musica.id && this.activeRouter.snapshot.paramMap.get('id')) {
-    this.musica.id = +this.activeRouter.snapshot.paramMap.get('id')!;
+  salvar() {
+    this.musicaService.saveMusica(this.musica).subscribe({
+      next: () => this.router.navigate(['musicas']),
+      error: err => {
+        console.error('Erro ao salvar música:', err);
+        alert('Falha ao salvar a música.');
+      }
+    });
   }
-  const musicaPayload = {
-    id: this.musica.id,
-    nome: this.musica.nome,
-    urlArquivo: this.musica.urlArquivo
-  };
-  this.musicaService.saveMusica(musicaPayload).subscribe({
-    next: () => this.router.navigate(['musicas']),
-    error: (err) => {
-      console.error('Erro ao salvar música:', err);
-      alert('Falha ao salvar a música.');
-    }
-  });
-}}
+}

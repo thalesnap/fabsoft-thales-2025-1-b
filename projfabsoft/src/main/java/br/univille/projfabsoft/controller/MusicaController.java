@@ -5,17 +5,21 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import br.univille.projfabsoft.entity.Musica;
 import br.univille.projfabsoft.service.MusicaService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/api/v1/musicas")
 public class MusicaController {
-    private static final Logger logger = LoggerFactory.getLogger(MusicaController.class);
 
     @Autowired
     private MusicaService service;
@@ -26,38 +30,39 @@ public class MusicaController {
         return new ResponseEntity<>(listaMusicas, HttpStatus.OK);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Musica> getMusicaId(@PathVariable Long id) {
+        var musica = service.getById(id);
+        if (musica == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return new ResponseEntity<>(musica, HttpStatus.OK);
+    }
+
     @PostMapping
     public ResponseEntity<Musica> postMusica(@RequestBody Musica musica) {
-        if (musica == null) {
-            logger.error("Corpo da requisição nulo");
+        if (musica.getId() != 0) {
             return ResponseEntity.badRequest().build();
         }
-        logger.info("Recebendo música: nome={}, urlArquivo={}", musica.getNome(), musica.getUrlArquivo());
-        try {
-            service.save(musica);
-            return new ResponseEntity<>(musica, HttpStatus.CREATED);
-        } catch (Exception e) {
-            logger.error("Erro ao salvar música: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        var salvo = service.save(musica);
+        return new ResponseEntity<>(salvo, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Musica> updateMusica(@PathVariable Long id, @RequestBody Musica musica) {
-        var existingMusica = service.getById(id);
-        if (existingMusica == null) {
+    public ResponseEntity<Musica> putMusica(@PathVariable Long id, @RequestBody Musica musica) {
+        var musicaExistente = service.getById(id);
+        if (musicaExistente == null) {
             return ResponseEntity.notFound().build();
         }
         musica.setId(id);
-        logger.info("Atualizando música: nome={}, urlArquivo={}", musica.getNome(), musica.getUrlArquivo());
-        service.save(musica);
-        return new ResponseEntity<>(musica, HttpStatus.OK);
+        var salvo = service.save(musica);
+        return new ResponseEntity<>(salvo, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMusica(@PathVariable Long id) {
-        var existingMusica = service.getById(id);
-        if (existingMusica == null) {
+        var musicaExistente = service.getById(id);
+        if (musicaExistente == null) {
             return ResponseEntity.notFound().build();
         }
         service.delete(id);

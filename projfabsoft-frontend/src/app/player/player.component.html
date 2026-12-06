@@ -2,9 +2,10 @@
   <aside class="sidebar">
     <nav>
       <ul>
-        <li class="h2" [routerLink]="['/player']" routerLinkActive="active"><span>🎧</span>MusicPlayer</li>
+        <li class="h2" [routerLink]="['/player']" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>🎧</span>MusicPlayer</li>
         <li [routerLink]="['liked-songs']" routerLinkActive="active"><span>❤️</span>Músicas Curtidas</li>
         <li [routerLink]="['profile']" routerLinkActive="active"><span>👤</span>Perfil</li>
+        <li (click)="sair()"><span>🚪</span>Sair</li>
       </ul>
     </nav>
   </aside>

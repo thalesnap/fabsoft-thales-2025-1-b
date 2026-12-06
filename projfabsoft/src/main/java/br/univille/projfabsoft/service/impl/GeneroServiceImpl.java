@@ -17,8 +17,7 @@ public class GeneroServiceImpl implements GeneroService {
 
     @Override
     public Genero save(Genero genero) {
-        repository.save(genero);
-        return genero;
+        return repository.save(genero);
     }
 
     @Override
@@ -28,10 +27,7 @@ public class GeneroServiceImpl implements GeneroService {
 
     @Override
     public Genero getById(Long id) {
-        var retorno = repository.findById(id);
-        if (retorno.isPresent())
-            return retorno.get();
-        return null;
+        return repository.findById(id).orElse(null);
     }
 
     @Override

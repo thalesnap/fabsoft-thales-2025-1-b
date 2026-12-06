@@ -1,6 +1,6 @@
 <div class="main-content">
   <div class="top-bar">
-    <span class="now-playing">Tocando: {{ musicaTocando.titulo }}</span>
+    <span class="now-playing">Tocando: {{ musicaTocando?.titulo ?? '-' }}</span>
   </div>
   <input class="search-input" type="text" placeholder="Procurar Músicas" [(ngModel)]="searchTerm" />
   <table class="music-table">
@@ -13,14 +13,15 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let musica of musicasFiltradas" (click)="tocar(musica)" [class.selected]="musica === musicaTocando">
+      <tr *ngFor="let musica of musicasFiltradas" (click)="tocar(musica)" [class.selected]="musica.urlAudio === musicaTocando?.urlAudio">
         <td>{{ musica.artista }}</td>
         <td>{{ musica.titulo }}</td>
         <td>{{ musica.album }}</td>
         <td>
-          <button (click)="curtirMusica(musica); $event.stopPropagation()">❤️</button>
+          <button (click)="alternarCurtida(musica); $event.stopPropagation()">{{ estaCurtida(musica) ? '❤️' : '🤍' }}</button>
         </td>
       </tr>
     </tbody>
   </table>
+  <p *ngIf="musicasFiltradas.length === 0">Nenhuma música encontrada.</p>
 </div>

@@ -17,8 +17,7 @@ public class ArtistaServiceImpl implements ArtistaService {
 
     @Override
     public Artista save(Artista artista) {
-        repository.save(artista);
-        return artista;
+        return repository.save(artista);
     }
 
     @Override
@@ -28,10 +27,7 @@ public class ArtistaServiceImpl implements ArtistaService {
 
     @Override
     public Artista getById(Long id) {
-        var retorno = repository.findById(id);
-        if (retorno.isPresent())
-            return retorno.get();
-        return null;
+        return repository.findById(id).orElse(null);
     }
 
     @Override

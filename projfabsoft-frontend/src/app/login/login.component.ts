@@ -1,28 +1,40 @@
 import { Component } from '@angular/core';
+import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { UsuarioService } from '../service/usuario.service';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
-  standalone: true,
-  imports: [FormsModule]
+  imports: [FormsModule, RouterLink, NgIf]
 })
 export class LoginComponent {
   email: string = '';
   senha: string = '';
+  erro: string = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private usuarioService: UsuarioService,
+    private router: Router
+  ) {}
 
   login() {
-    // Aqui você pode implementar a chamada para o backend de autenticação
-    // Exemplo: se login for bem-sucedido, redireciona para a home
-    if (this.email && this.senha) {
-      // Simulação de login
-      this.router.navigate(['/player']);
-    } else {
-      alert('Preencha todos os campos!');
+    if (!this.email || !this.senha) {
+      this.erro = 'Preencha todos os campos!';
+      return;
     }
+    this.usuarioService.login(this.email, this.senha).subscribe({
+      next: usuario => {
+        localStorage.setItem('currentUserId', usuario.id.toString());
+        this.router.navigate(['/player']);
+      },
+      error: err => {
+        this.erro = err.status === 401
+          ? 'Email ou senha incorretos.'
+          : 'Não foi possível conectar ao servidor.';
+      }
+    });
   }
 }

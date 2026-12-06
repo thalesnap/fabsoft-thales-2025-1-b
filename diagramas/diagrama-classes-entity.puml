@@ -5,6 +5,7 @@ package br.univille.projfabsoft.entity {
         - String nome
         - String email
         - String senha
+        - String fotoUrl
         --
         + Long getId()
         + void setId(Long id)
@@ -14,6 +15,8 @@ package br.univille.projfabsoft.entity {
         + void setEmail(String email)
         + String getSenha()
         + void setSenha(String senha)
+        + String getFotoUrl()
+        + void setFotoUrl(String fotoUrl)
     }
 
     class Artista {
@@ -42,11 +45,14 @@ package br.univille.projfabsoft.entity {
     class Musica {
         - Long id
         - String nome
+        - String urlArquivo
         --
         + Long getId()
         + void setId(Long id)
         + String getNome()
         + void setNome(String nome)
+        + String getUrlArquivo()
+        + void setUrlArquivo(String urlArquivo)
         --
         + Artista artista
         + Genero genero

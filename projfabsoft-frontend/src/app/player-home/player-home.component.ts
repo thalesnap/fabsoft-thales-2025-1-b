@@ -1,24 +1,18 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MusicService } from '../music.service';
-
-interface Musica {
-  titulo: string;
-  artista: string;
-  album: string;
-  urlAudio: string;
-}
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PlayerService } from '../service/player.service';
+import { Faixa } from '../model/faixa';
 
 @Component({
   selector: 'app-player-home',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [NgFor, NgIf, FormsModule],
   templateUrl: './player-home.component.html',
   styleUrl: './player-home.component.css'
 })
 export class PlayerHomeComponent {
-  musicas: Musica[] = [
+  musicas: Faixa[] = [
     {
       titulo: 'Instant Crush',
       artista: 'Daft Punk',
@@ -51,18 +45,13 @@ export class PlayerHomeComponent {
     }
   ];
 
-  musicaTocando: Musica = this.musicas[0];
+  musicaTocando: Faixa | null = null;
   searchTerm: string = '';
-  likedSongs: Musica[] = [];
 
-  constructor(private musicService: MusicService) {
-    this.likedSongs = this.musicService.getLikedSongs();
-    this.musicService.musicaTocando$.subscribe(musica => {
-      this.musicaTocando = musica || this.musicas[0];
-    });
-    this.musicService.likedSongs$.subscribe(likedSongs => {
-      this.likedSongs = likedSongs;
-    });
+  constructor(private playerService: PlayerService) {
+    this.playerService.musicaTocando$
+      .pipe(takeUntilDestroyed())
+      .subscribe(faixa => this.musicaTocando = faixa);
   }
 
   get musicasFiltradas() {
@@ -74,15 +63,19 @@ export class PlayerHomeComponent {
     );
   }
 
-  tocar(musica: Musica) {
-    this.musicaTocando = musica;
-    this.musicService.setMusicaTocando(musica);
+  tocar(faixa: Faixa) {
+    this.playerService.setMusicaTocando(faixa);
   }
 
-  curtirMusica(musica: Musica) {
-    if (!this.likedSongs.some(s => s.titulo === musica.titulo && s.artista === musica.artista)) {
-      this.likedSongs.push(musica);
-      this.musicService.setLikedSongs(this.likedSongs);
+  estaCurtida(faixa: Faixa) {
+    return this.playerService.estaCurtida(faixa);
+  }
+
+  alternarCurtida(faixa: Faixa) {
+    if (this.estaCurtida(faixa)) {
+      this.playerService.descurtir(faixa);
+    } else {
+      this.playerService.curtir(faixa);
     }
   }
 }

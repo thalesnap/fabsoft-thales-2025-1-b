@@ -13,7 +13,7 @@ public class Genero {
     private String nome;
 
     // Getters e Setters
-    public Long getId() {
+    public long getId() {
         return id;
     }
 

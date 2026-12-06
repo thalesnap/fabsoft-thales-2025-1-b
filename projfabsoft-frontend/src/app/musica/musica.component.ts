@@ -1,24 +1,31 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
-import { Musica } from '../model/musica';
-import { MusicaService } from '../service/musica.service';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { NgFor } from '@angular/common';
 import { Router } from '@angular/router';
 import * as bootstrap from 'bootstrap';
-import { HttpClientModule } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { Musica } from '../model/musica';
+import { MusicaService } from '../service/musica.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-musica',
   templateUrl: './musica.component.html',
-  imports: [HttpClientModule, CommonModule],
-  styleUrl: './musica.component.css',
-  providers: [MusicaService, Router]
+  imports: [NgFor],
+  styleUrl: './musica.component.css'
 })
-export class MusicaComponent {
+export class MusicaComponent implements OnInit {
   listaMusicas: Musica[] = [];
+
+  @ViewChild('myModal') modalElement!: ElementRef;
+  private modal!: bootstrap.Modal;
+  private musicaSelecionada!: Musica;
 
   constructor(private musicaService: MusicaService, private router: Router) {}
 
   ngOnInit() {
+    this.carregarMusicas();
+  }
+
+  carregarMusicas() {
     this.musicaService.getMusicas().subscribe(musicas => {
       this.listaMusicas = musicas;
     });
@@ -32,9 +39,13 @@ export class MusicaComponent {
     this.router.navigate(['musicas/alterar', musica.id]);
   }
 
+  ouvir(musica: Musica) {
+    window.open(environment.apiUrl + musica.urlArquivo);
+  }
+
   abrirConfirmacao(musica: Musica) {
     this.musicaSelecionada = musica;
-    this.modal = new bootstrap.Modal(this.modalElement.nativeElement);
+    this.modal = bootstrap.Modal.getOrCreateInstance(this.modalElement.nativeElement);
     this.modal.show();
   }
 
@@ -43,18 +54,12 @@ export class MusicaComponent {
   }
 
   confirmarExclusao() {
-    this.musicaService.excluirMusica(this.musicaSelecionada.id).subscribe(() => {
-      this.fecharConfirmacao();
-      this.musicaService.getMusicas().subscribe(musicas => {
-        this.listaMusicas = musicas;
-      });
+    this.musicaService.excluirMusica(this.musicaSelecionada.id).subscribe({
+      next: () => {
+        this.fecharConfirmacao();
+        this.carregarMusicas();
+      },
+      error: err => console.error('Erro ao excluir música:', err)
     });
   }
-
-ouvir(musica: Musica) {
-  window.open('http://localhost:8080' + musica.urlArquivo);
-}
-  @ViewChild('myModal') modalElement!: ElementRef;
-  private modal!: bootstrap.Modal;
-  private musicaSelecionada!: Musica;
 }

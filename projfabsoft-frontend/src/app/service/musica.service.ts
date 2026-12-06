@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Musica } from '../model/musica';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class MusicaService {
-  apiURL = 'http://localhost:8080/api/v1/musicas';
+  apiURL = environment.apiUrl + '/api/v1/musicas';
 
   constructor(private http: HttpClient) {}
 
@@ -14,16 +15,16 @@ export class MusicaService {
 
   saveMusica(musica: Musica) {
     if (musica.id) {
-      return this.http.put(this.apiURL + '/' + musica.id, musica);
+      return this.http.put<Musica>(this.apiURL + '/' + musica.id, musica);
     }
-    return this.http.post(this.apiURL, musica);
+    return this.http.post<Musica>(this.apiURL, musica);
   }
 
-  getMusicaById(id: any) {
+  getMusicaById(id: number) {
     return this.http.get<Musica>(this.apiURL + '/' + id);
   }
 
-  excluirMusica(id: any) {
+  excluirMusica(id: number) {
     return this.http.delete<Musica>(this.apiURL + '/' + id);
   }
 }

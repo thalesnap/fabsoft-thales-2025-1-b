@@ -1,9 +1,8 @@
 <nav class="navbar navbar-dark bg-dark px-4">
-  <a href="#"class="navbar-brand mb-0 h1 logo-musicplayer" style="cursor:pointer;">MusicPlayer</a>
-
+  <a routerLink="/" class="navbar-brand mb-0 h1 logo-musicplayer" style="cursor:pointer;">MusicPlayer</a>
 </nav>
 <main class="usuario-main">
-    <h2>Usuario</h2>
+    <h2>Usuário</h2>
     <div class="card">
         <div class="card-body">
             <div class="form-group">
@@ -16,11 +15,13 @@
             </div>
             <div class="form-group">
                 <label for="txtSenha">Senha</label>
-                <input type="password" [(ngModel)]="usuario.senha" class="form-control" id="txtSenha">
+                <input type="password" [(ngModel)]="usuario.senha" class="form-control" id="txtSenha"
+                    [placeholder]="usuario.id ? 'Deixe em branco para manter a atual' : ''">
             </div>
+            <p class="text-danger text-center" *ngIf="erro">{{ erro }}</p>
         </div>
     <div class="text-center">
-        <a href="/login"class="forgot-link">Ja tem conta?</a>
+        <a routerLink="/login">Já tem conta?</a>
     </div>
         <button (click)="salvar()" class="btn btn-primary w-100">Salvar</button>
     </div>

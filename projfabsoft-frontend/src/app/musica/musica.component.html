@@ -1,21 +1,22 @@
 <main class="container">
   <h2>Músicas</h2>
-  <!-- <a (click)="novo()" class="btn btn-primary">Nova</a> -->
+  <button type="button" (click)="novo()" class="btn btn-primary">Nova</button>
   <table class="table">
     <thead>
       <tr>
         <th>Id</th>
         <th>Nome</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let umaMusica of listaMusicas">
         <td>{{umaMusica.id}}</td>
         <td>{{umaMusica.nome}}</td>
-        <td><a (click)="ouvir(umaMusica)" class="btn btn-info">Ouvir</a></td>
         <td>
-          <a (click)="alterar(umaMusica)" class="btn btn-secondary">Alterar</a>
-          <a (click)="abrirConfirmacao(umaMusica)" class="btn btn-danger">Excluir</a>
+          <button type="button" (click)="ouvir(umaMusica)" class="btn btn-info">Ouvir</button>
+          <button type="button" (click)="alterar(umaMusica)" class="btn btn-secondary">Alterar</button>
+          <button type="button" (click)="abrirConfirmacao(umaMusica)" class="btn btn-danger">Excluir</button>
         </td>
       </tr>
     </tbody>
