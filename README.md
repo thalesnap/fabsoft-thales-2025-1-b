@@ -88,5 +88,8 @@ ng serve
 ## Observações
 
 - A senha é salva com BCrypt e nunca volta nas respostas da API. Usuários criados antes dessa mudança têm a senha em texto puro no banco e precisam ser cadastrados de novo.
-- O player usa uma lista fixa de músicas (`player-home.component.ts`) com os mp3 de `projfabsoft-frontend/public/assets`. A tela `/musicas` é o cadastro que usa o backend, com os arquivos de `projfabsoft/src/main/resources/static/musicas`. As duas ainda não estão ligadas.
+- Na primeira vez que o backend sobe com o banco vazio, a classe `CargaInicial` cadastra o catálogo (músicas, artistas, gêneros e playlists). O player só lê isso da API, não tem mais lista fixa no frontend.
+- Para uma música tocar, o mp3 precisa estar em `projfabsoft/src/main/resources/static/musicas` e o caminho dele na lista da `CargaInicial`. As que ainda estão com `null` aparecem no catálogo como "sem áudio".
+- A busca do player procura por música, artista, gênero e nome de playlist.
+- As músicas curtidas ficam salvas no navegador, uma lista para cada usuário.
 - Artista e Gênero já têm API, mas ainda não têm telas no frontend.

@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MusicaService } from '../service/musica.service';
+import { PlaylistService } from '../service/playlist.service';
 import { PlayerService } from '../service/player.service';
-import { Faixa } from '../model/faixa';
+import { Musica } from '../model/musica';
+import { Playlist } from '../model/playlist';
 
 @Component({
   selector: 'app-player-home',
@@ -11,71 +14,84 @@ import { Faixa } from '../model/faixa';
   templateUrl: './player-home.component.html',
   styleUrl: './player-home.component.css'
 })
-export class PlayerHomeComponent {
-  musicas: Faixa[] = [
-    {
-      titulo: 'Instant Crush',
-      artista: 'Daft Punk',
-      album: 'Random Access Memories',
-      urlAudio: 'assets/DaftPunk-InstantCrush.mp3'
-    },
-    {
-      titulo: 'One',
-      artista: 'Metallica',
-      album: 'And Justice For All',
-      urlAudio: 'assets/Metallica-One.mp3'
-    },
-    {
-      titulo: 'Quase Sem Querer',
-      artista: 'Legião Urbana',
-      album: 'As Quatro Estações',
-      urlAudio: 'assets/QuaseSemQuerer.mp3'
-    },
-    {
-      titulo: 'Time to Pretend',
-      artista: 'MGMT',
-      album: 'Oracular Spectacular',
-      urlAudio: 'assets/TimeToPretend.mp3'
-    },
-    {
-      titulo: 'Space Song',
-      artista: 'Beach House',
-      album: 'Depression Cherry',
-      urlAudio: 'assets/SpaceSong.mp3'
-    }
-  ];
+export class PlayerHomeComponent implements OnInit {
+  musicas: Musica[] = [];
+  playlists: Playlist[] = [];
+  generos: string[] = [];
+  musicaTocando: Musica | null = null;
+  termoBusca: string = '';
+  generoSelecionado: string = '';
+  carregando: boolean = true;
+  erro: string = '';
 
-  musicaTocando: Faixa | null = null;
-  searchTerm: string = '';
-
-  constructor(private playerService: PlayerService) {
+  constructor(
+    private musicaService: MusicaService,
+    private playlistService: PlaylistService,
+    private playerService: PlayerService
+  ) {
     this.playerService.musicaTocando$
       .pipe(takeUntilDestroyed())
-      .subscribe(faixa => this.musicaTocando = faixa);
+      .subscribe(musica => this.musicaTocando = musica);
   }
 
-  get musicasFiltradas() {
-    const term = this.searchTerm.trim().toLowerCase();
-    if (!term) return this.musicas;
-    return this.musicas.filter(m =>
-      m.titulo.toLowerCase().includes(term) ||
-      m.artista.toLowerCase().includes(term)
-    );
+  ngOnInit() {
+    this.musicaService.getMusicas().subscribe({
+      next: musicas => {
+        this.musicas = musicas;
+        this.generos = [...new Set(musicas.map(m => m.genero?.nome ?? ''))]
+          .filter(g => g)
+          .sort((a, b) => a.localeCompare(b));
+        this.carregando = false;
+      },
+      error: () => {
+        this.erro = 'Não foi possível carregar as músicas. O backend está rodando?';
+        this.carregando = false;
+      }
+    });
+    this.playlistService.getPlaylists().subscribe(playlists => {
+      this.playlists = playlists;
+    });
   }
 
-  tocar(faixa: Faixa) {
-    this.playerService.setMusicaTocando(faixa);
+  // busca por música, artista, gênero ou nome de playlist
+  get musicasFiltradas(): Musica[] {
+    const termo = this.normalizar(this.termoBusca);
+    const idsDasPlaylists = this.playlists
+      .filter(p => termo && this.normalizar(p.nome).includes(termo))
+      .flatMap(p => p.musicas.map(m => m.id));
+
+    return this.musicas.filter(m => {
+      if (this.generoSelecionado && m.genero?.nome !== this.generoSelecionado) {
+        return false;
+      }
+      if (!termo) {
+        return true;
+      }
+      return this.normalizar(m.nome).includes(termo)
+        || this.normalizar(m.artista?.nome ?? '').includes(termo)
+        || this.normalizar(m.genero?.nome ?? '').includes(termo)
+        || idsDasPlaylists.includes(m.id);
+    });
   }
 
-  estaCurtida(faixa: Faixa) {
-    return this.playerService.estaCurtida(faixa);
+  tocar(musica: Musica) {
+    this.playerService.tocar(musica, this.musicasFiltradas);
   }
 
-  alternarCurtida(faixa: Faixa) {
-    if (this.estaCurtida(faixa)) {
-      this.playerService.descurtir(faixa);
+  estaCurtida(musica: Musica) {
+    return this.playerService.estaCurtida(musica);
+  }
+
+  alternarCurtida(musica: Musica) {
+    if (this.estaCurtida(musica)) {
+      this.playerService.descurtir(musica);
     } else {
-      this.playerService.curtir(faixa);
+      this.playerService.curtir(musica);
     }
+  }
+
+  // tira acento e maiúscula para "legiao" achar "Legião"
+  private normalizar(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
 }

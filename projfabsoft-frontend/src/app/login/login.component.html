@@ -1,21 +1,18 @@
-<nav class="navbar navbar-dark bg-dark px-4">
-  <a routerLink="/" class="navbar-brand mb-0 h1 logo-musicplayer" style="cursor:pointer;">MusicPlayer</a>
-</nav>
-<main class="login-bg">
-  <div class="login-card">
-    <h2 class="login-title">Login</h2>
+<header class="barra-topo">
+  <a routerLink="/" class="logo-musicplayer">Music<span>Player</span></a>
+</header>
+<main class="auth-bg">
+  <div class="auth-card">
+    <h2 class="auth-title">Login</h2>
+    <p class="auth-subtitle">Entre para ouvir suas músicas</p>
     <form (ngSubmit)="login()">
-      <div class="input-group mb-3">
-        <input type="email" [(ngModel)]="email" name="email" class="form-control login-input" placeholder="Email" required>
-      </div>
-      <div class="input-group mb-3">
-        <input type="password" [(ngModel)]="senha" name="senha" class="form-control login-input" placeholder="Senha" required>
-      </div>
-      <p class="login-erro" *ngIf="erro">{{ erro }}</p>
-      <button type="submit" class="btn login-btn w-100">Entrar</button>
-      <div class="mt-3 text-center">
-        <a routerLink="/usuarios/novo" class="link-cadastro">Cadastre-se</a>
-      </div>
+      <label for="email" class="auth-label">Email</label>
+      <input id="email" type="email" [(ngModel)]="email" name="email" class="auth-input" placeholder="seu@email.com" required>
+      <label for="senha" class="auth-label">Senha</label>
+      <input id="senha" type="password" [(ngModel)]="senha" name="senha" class="auth-input" placeholder="Sua senha" required>
+      <p class="auth-erro" *ngIf="erro">{{ erro }}</p>
+      <button type="submit" class="auth-btn">Entrar</button>
     </form>
+    <p class="auth-rodape">Não tem conta? <a routerLink="/usuarios/novo">Cadastre-se</a></p>
   </div>
 </main>

@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MusicaService } from '../service/musica.service';
 import { PlayerService } from '../service/player.service';
-import { Faixa } from '../model/faixa';
+import { Musica } from '../model/musica';
 
 @Component({
   selector: 'app-liked-songs',
@@ -10,24 +11,43 @@ import { Faixa } from '../model/faixa';
   templateUrl: './liked-songs.component.html',
   styleUrl: './liked-songs.component.css'
 })
-export class LikedSongsComponent {
-  likedSongs: Faixa[] = [];
-  musicaTocando: Faixa | null = null;
+export class LikedSongsComponent implements OnInit {
+  musicas: Musica[] = [];
+  idsCurtidos: number[] = [];
+  musicaTocando: Musica | null = null;
+  carregando: boolean = true;
 
-  constructor(private playerService: PlayerService) {
-    this.playerService.likedSongs$
+  constructor(
+    private musicaService: MusicaService,
+    private playerService: PlayerService
+  ) {
+    this.playerService.curtidas$
       .pipe(takeUntilDestroyed())
-      .subscribe(lista => this.likedSongs = lista);
+      .subscribe(ids => this.idsCurtidos = ids);
     this.playerService.musicaTocando$
       .pipe(takeUntilDestroyed())
-      .subscribe(faixa => this.musicaTocando = faixa);
+      .subscribe(musica => this.musicaTocando = musica);
   }
 
-  tocar(faixa: Faixa) {
-    this.playerService.setMusicaTocando(faixa);
+  ngOnInit() {
+    this.musicaService.getMusicas().subscribe({
+      next: musicas => {
+        this.musicas = musicas;
+        this.carregando = false;
+      },
+      error: () => this.carregando = false
+    });
   }
 
-  descurtirMusica(faixa: Faixa) {
-    this.playerService.descurtir(faixa);
+  get musicasCurtidas(): Musica[] {
+    return this.musicas.filter(m => this.idsCurtidos.includes(m.id));
+  }
+
+  tocar(musica: Musica) {
+    this.playerService.tocar(musica, this.musicasCurtidas);
+  }
+
+  descurtirMusica(musica: Musica) {
+    this.playerService.descurtir(musica);
   }
 }

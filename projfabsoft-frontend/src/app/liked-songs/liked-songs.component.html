@@ -1,24 +1,34 @@
-<div class="main-content">
-  <h2>Músicas Curtidas</h2>
-  <p *ngIf="likedSongs.length === 0">Você ainda não curtiu nenhuma música.</p>
-  <table class="music-table" *ngIf="likedSongs.length > 0">
-    <thead>
-      <tr>
-        <th>Artista</th>
-        <th>Nome da Música</th>
-        <th>Álbum</th>
-        <th>Ações</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let musica of likedSongs" (click)="tocar(musica)" [class.selected]="musica.urlAudio === musicaTocando?.urlAudio">
-        <td>{{ musica.artista }}</td>
-        <td>{{ musica.titulo }}</td>
-        <td>{{ musica.album }}</td>
-        <td>
-          <button (click)="descurtirMusica(musica); $event.stopPropagation()">💔</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<h2 class="pagina-titulo">Músicas Curtidas</h2>
+<p class="pagina-subtitulo">{{ musicasCurtidas.length }} músicas</p>
+
+<p class="mensagem-vazia" *ngIf="!carregando && musicasCurtidas.length === 0">
+  Você ainda não curtiu nenhuma música. Clique no coração em qualquer música da tela inicial.
+</p>
+
+<table class="tabela-musicas" *ngIf="musicasCurtidas.length > 0">
+  <thead>
+    <tr>
+      <th>Música</th>
+      <th>Artista</th>
+      <th class="col-album">Álbum</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let musica of musicasCurtidas" (click)="tocar(musica)"
+      [class.selecionada]="musica.id === musicaTocando?.id" [class.sem-audio]="!musica.urlArquivo">
+      <td>
+        <span class="nome-musica">{{ musica.nome }}</span>
+        <span class="aviso-sem-audio" *ngIf="!musica.urlArquivo">sem áudio</span>
+      </td>
+      <td>{{ musica.artista?.nome }}</td>
+      <td class="col-album">{{ musica.album }}</td>
+      <td class="acoes">
+        <button type="button" class="btn-curtir curtida" title="Remover das curtidas"
+          (click)="descurtirMusica(musica); $event.stopPropagation()">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>

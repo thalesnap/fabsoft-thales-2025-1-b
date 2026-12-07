@@ -1,20 +1,19 @@
-<nav class="navbar navbar-dark bg-dark justify-content-between px-4">
-  <span class="navbar-brand mb-0 h1 logo-musicplayer" routerLink="/player">MusicPlayer</span>
-  <a routerLink="/musicas" class="btn btn-outline-light">Músicas</a>
-</nav>
-<main class="d-flex align-items-center justify-content-center main-bg">
-  <div class="row w-100">
-    <div class="col-md-6 d-flex flex-column justify-content-center align-items-start px-5">
-      <h1 class="main-title">
-        <span class="highlight">Ouça</span> músicas.
-      </h1>
-      <p class="main-desc">
-        Descubra artistas, e curta suas músicas favoritas em um só lugar.
-      </p>
-      <div class="mt-4">
-        <button routerLink="/login" class="btn btn-pink me-3">Entrar</button>
-        <button routerLink="/usuarios/novo" class="btn btn-outline-light">Criar Conta</button>
-      </div>
+<header class="barra-topo">
+  <a routerLink="/" class="logo-musicplayer">Music<span>Player</span></a>
+  <a routerLink="/login" class="link-topo">Entrar</a>
+</header>
+<main class="hero">
+  <div class="hero-texto">
+    <h1 class="hero-titulo"><span class="destaque">Ouça</span> músicas.</h1>
+    <p class="hero-descricao">
+      Descubra artistas e curta suas músicas favoritas em um só lugar.
+    </p>
+    <div class="hero-botoes">
+      <a routerLink="/login" class="btn-principal">Entrar</a>
+      <a routerLink="/usuarios/novo" class="btn-secundario">Criar conta</a>
     </div>
+  </div>
+  <div class="disco" aria-hidden="true">
+    <div class="disco-centro"></div>
   </div>
 </main>

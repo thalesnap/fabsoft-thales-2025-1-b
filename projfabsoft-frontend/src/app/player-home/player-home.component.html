@@ -1,27 +1,45 @@
-<div class="main-content">
-  <div class="top-bar">
-    <span class="now-playing">Tocando: {{ musicaTocando?.titulo ?? '-' }}</span>
-  </div>
-  <input class="search-input" type="text" placeholder="Procurar Músicas" [(ngModel)]="searchTerm" />
-  <table class="music-table">
-    <thead>
-      <tr>
-        <th>Artista</th>
-        <th>Nome da Música</th>
-        <th>Álbum</th>
-        <th>Ações</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let musica of musicasFiltradas" (click)="tocar(musica)" [class.selected]="musica.urlAudio === musicaTocando?.urlAudio">
-        <td>{{ musica.artista }}</td>
-        <td>{{ musica.titulo }}</td>
-        <td>{{ musica.album }}</td>
-        <td>
-          <button (click)="alternarCurtida(musica); $event.stopPropagation()">{{ estaCurtida(musica) ? '❤️' : '🤍' }}</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <p *ngIf="musicasFiltradas.length === 0">Nenhuma música encontrada.</p>
+<h2 class="pagina-titulo">Músicas</h2>
+<p class="pagina-subtitulo">{{ musicas.length }} músicas no catálogo</p>
+
+<input class="campo-busca" type="text" placeholder="Buscar por música, artista, gênero ou playlist" [(ngModel)]="termoBusca" />
+
+<div class="generos">
+  <button type="button" class="chip" [class.ativo]="!generoSelecionado" (click)="generoSelecionado = ''">Todos</button>
+  <button type="button" class="chip" *ngFor="let genero of generos"
+    [class.ativo]="genero === generoSelecionado" (click)="generoSelecionado = genero">{{ genero }}</button>
 </div>
+
+<p class="mensagem-vazia" *ngIf="carregando">Carregando músicas...</p>
+<p class="mensagem-vazia" *ngIf="erro">{{ erro }}</p>
+<p class="mensagem-vazia" *ngIf="!carregando && !erro && musicasFiltradas.length === 0">Nenhuma música encontrada.</p>
+
+<table class="tabela-musicas" *ngIf="musicasFiltradas.length > 0">
+  <thead>
+    <tr>
+      <th>Música</th>
+      <th>Artista</th>
+      <th class="col-album">Álbum</th>
+      <th>Gênero</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let musica of musicasFiltradas" (click)="tocar(musica)"
+      [class.selecionada]="musica.id === musicaTocando?.id" [class.sem-audio]="!musica.urlArquivo">
+      <td>
+        <span class="nome-musica">{{ musica.nome }}</span>
+        <span class="aviso-sem-audio" *ngIf="!musica.urlArquivo">sem áudio</span>
+      </td>
+      <td>{{ musica.artista?.nome }}</td>
+      <td class="col-album">{{ musica.album }}</td>
+      <td><span class="tag-genero">{{ musica.genero?.nome }}</span></td>
+      <td class="acoes">
+        <button type="button" class="btn-curtir" [class.curtida]="estaCurtida(musica)"
+          [title]="estaCurtida(musica) ? 'Remover das curtidas' : 'Curtir'"
+          (click)="alternarCurtida(musica); $event.stopPropagation()">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>

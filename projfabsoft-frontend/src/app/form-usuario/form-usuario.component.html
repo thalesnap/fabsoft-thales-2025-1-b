@@ -1,28 +1,21 @@
-<nav class="navbar navbar-dark bg-dark px-4">
-  <a routerLink="/" class="navbar-brand mb-0 h1 logo-musicplayer" style="cursor:pointer;">MusicPlayer</a>
-</nav>
-<main class="usuario-main">
-    <h2>Usuário</h2>
-    <div class="card">
-        <div class="card-body">
-            <div class="form-group">
-                <label for="txtNome">Nome</label>
-                <input type="text" [(ngModel)]="usuario.nome" class="form-control" id="txtNome">
-            </div>
-            <div class="form-group">
-                <label for="txtEmail">Email</label>
-                <input type="email" [(ngModel)]="usuario.email" class="form-control" id="txtEmail">
-            </div>
-            <div class="form-group">
-                <label for="txtSenha">Senha</label>
-                <input type="password" [(ngModel)]="usuario.senha" class="form-control" id="txtSenha"
-                    [placeholder]="usuario.id ? 'Deixe em branco para manter a atual' : ''">
-            </div>
-            <p class="text-danger text-center" *ngIf="erro">{{ erro }}</p>
-        </div>
-    <div class="text-center">
-        <a routerLink="/login">Já tem conta?</a>
-    </div>
-        <button (click)="salvar()" class="btn btn-primary w-100">Salvar</button>
-    </div>
+<header class="barra-topo">
+  <a routerLink="/" class="logo-musicplayer">Music<span>Player</span></a>
+</header>
+<main class="auth-bg">
+  <div class="auth-card">
+    <h2 class="auth-title">{{ usuario.id ? 'Editar usuário' : 'Criar conta' }}</h2>
+    <p class="auth-subtitle">{{ usuario.id ? 'Altere os dados abaixo' : 'Leva menos de um minuto' }}</p>
+    <form (ngSubmit)="salvar()">
+      <label for="txtNome" class="auth-label">Nome</label>
+      <input id="txtNome" type="text" [(ngModel)]="usuario.nome" name="nome" class="auth-input" placeholder="Seu nome">
+      <label for="txtEmail" class="auth-label">Email</label>
+      <input id="txtEmail" type="email" [(ngModel)]="usuario.email" name="email" class="auth-input" placeholder="seu@email.com">
+      <label for="txtSenha" class="auth-label">Senha</label>
+      <input id="txtSenha" type="password" [(ngModel)]="usuario.senha" name="senha" class="auth-input"
+        [placeholder]="usuario.id ? 'Deixe em branco para manter a atual' : 'Crie uma senha'">
+      <p class="auth-erro" *ngIf="erro">{{ erro }}</p>
+      <button type="submit" class="auth-btn">Salvar</button>
+    </form>
+    <p class="auth-rodape">Já tem conta? <a routerLink="/login">Entrar</a></p>
+  </div>
 </main>

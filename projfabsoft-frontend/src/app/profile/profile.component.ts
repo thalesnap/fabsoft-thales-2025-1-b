@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Usuario } from '../model/usuario';
 import { UsuarioService } from '../service/usuario.service';
+import { PlayerService } from '../service/player.service';
 
 @Component({
   selector: 'app-profile',
@@ -9,8 +11,16 @@ import { UsuarioService } from '../service/usuario.service';
 })
 export class ProfileComponent implements OnInit {
   usuario: Usuario = new Usuario();
+  totalCurtidas: number = 0;
 
-  constructor(private usuarioService: UsuarioService) {}
+  constructor(
+    private usuarioService: UsuarioService,
+    private playerService: PlayerService
+  ) {
+    this.playerService.curtidas$
+      .pipe(takeUntilDestroyed())
+      .subscribe(ids => this.totalCurtidas = ids.length);
+  }
 
   ngOnInit() {
     const id = localStorage.getItem('currentUserId');
@@ -19,5 +29,9 @@ export class ProfileComponent implements OnInit {
         this.usuario = usuario;
       });
     }
+  }
+
+  get inicial() {
+    return (this.usuario.nome || '?').charAt(0).toUpperCase();
   }
 }
