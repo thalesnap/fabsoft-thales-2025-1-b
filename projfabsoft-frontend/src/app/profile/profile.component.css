@@ -1,3 +1,43 @@
-.main-content {
-  padding: 20px;
+.cartao-perfil {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 520px;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--azul);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.perfil-nome {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.perfil-email {
+  margin: 2px 0 8px 0;
+  color: var(--texto-suave);
+}
+
+.perfil-curtidas {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #374151;
 }

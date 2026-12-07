@@ -1,34 +1,112 @@
-.main-bg {
-  min-height: 94vh;
+.link-topo {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 30px;
+  padding: 6px 20px;
+  transition: background 0.2s;
+}
+
+.link-topo:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.hero {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 64px;
+  padding: 48px 32px;
   background: linear-gradient(135deg, #fff 60%, #3571ff 100%);
 }
 
-.main-title {
-  color: #000;
+.hero-titulo {
+  color: #111827;
+  font-size: 3.5rem;
+  font-weight: 800;
+  margin-bottom: 16px;
 }
 
-.highlight {
-  color: #ff0000;
+.destaque {
+  color: var(--vermelho);
 }
 
-.main-desc {
-  color: #000;
-  max-width: 400px;
+.hero-descricao {
+  color: #374151;
+  font-size: 1.15rem;
+  max-width: 420px;
 }
 
-.btn-pink {
-  background: #ff0000;
+.hero-botoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn-principal,
+.btn-secundario {
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 30px;
+  padding: 12px 32px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-principal {
+  background: var(--azul);
   color: #fff;
-  border: none;
 }
 
-.btn-pink:hover {
-  background: #e02e65;
+.btn-principal:hover {
+  background: var(--azul-escuro);
   color: #fff;
 }
 
-.btn-outline-light {
+.btn-secundario {
+  color: #111827;
+  border: 2px solid #111827;
+}
+
+.btn-secundario:hover {
+  background: #111827;
   color: #fff;
-  border: none;
-  background: #3571ff;
+}
+
+/* disco de vinil girando */
+.disco {
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    conic-gradient(transparent 0deg, rgba(255, 255, 255, 0.16) 40deg, transparent 90deg,
+      transparent 180deg, rgba(255, 255, 255, 0.16) 220deg, transparent 270deg),
+    repeating-radial-gradient(circle at center, #111 0, #111 3px, #1d1d1d 4px, #1d1d1d 6px);
+  box-shadow: 0 24px 60px rgba(24, 31, 42, 0.4);
+  animation: girar 8s linear infinite;
+}
+
+.disco-centro {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #fff 7px, var(--azul) 8px);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disco {
+    animation: none;
+  }
 }

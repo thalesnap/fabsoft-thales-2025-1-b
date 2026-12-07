@@ -45,12 +45,15 @@ package br.univille.projfabsoft.entity {
     class Musica {
         - Long id
         - String nome
+        - String album
         - String urlArquivo
         --
         + Long getId()
         + void setId(Long id)
         + String getNome()
         + void setNome(String nome)
+        + String getAlbum()
+        + void setAlbum(String album)
         + String getUrlArquivo()
         + void setUrlArquivo(String urlArquivo)
         --

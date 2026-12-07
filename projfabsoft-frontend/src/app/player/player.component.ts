@@ -3,7 +3,8 @@ import { NgIf } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from '@angular/router';
 import { PlayerService } from '../service/player.service';
-import { Faixa } from '../model/faixa';
+import { Musica } from '../model/musica';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-player',
@@ -12,7 +13,7 @@ import { Faixa } from '../model/faixa';
   styleUrl: './player.component.css'
 })
 export class PlayerComponent {
-  musicaTocando: Faixa | null = null;
+  musicaTocando: Musica | null = null;
 
   @ViewChild('audioPlayer') audioPlayer!: ElementRef<HTMLAudioElement>;
 
@@ -20,17 +21,31 @@ export class PlayerComponent {
     private playerService: PlayerService,
     private router: Router
   ) {
+    this.playerService.iniciar();
     this.playerService.musicaTocando$
       .pipe(takeUntilDestroyed())
-      .subscribe(faixa => {
-        this.musicaTocando = faixa;
-        if (faixa && this.audioPlayer) {
+      .subscribe(musica => {
+        this.musicaTocando = musica;
+        if (musica && this.audioPlayer) {
           setTimeout(() => {
             this.audioPlayer.nativeElement.load();
-            this.audioPlayer.nativeElement.play();
+            // dá erro se a pessoa trocar de música muito rápido, pode ignorar
+            this.audioPlayer.nativeElement.play().catch(() => {});
           }, 0);
         }
       });
+  }
+
+  get urlAudio() {
+    return environment.apiUrl + (this.musicaTocando?.urlArquivo ?? '');
+  }
+
+  anterior() {
+    this.playerService.anterior();
+  }
+
+  proxima() {
+    this.playerService.proxima();
   }
 
   sair() {

@@ -1,5 +1,11 @@
-<div class="main-content">
-  <h2>Perfil</h2>
-  <p><strong>Nome:</strong> {{ usuario.nome }}</p>
-  <p><strong>Email:</strong> {{ usuario.email }}</p>
+<h2 class="pagina-titulo">Perfil</h2>
+<p class="pagina-subtitulo">Seus dados na conta</p>
+
+<div class="cartao-perfil">
+  <div class="avatar">{{ inicial }}</div>
+  <div>
+    <h3 class="perfil-nome">{{ usuario.nome }}</h3>
+    <p class="perfil-email">{{ usuario.email }}</p>
+    <p class="perfil-curtidas">{{ totalCurtidas }} músicas curtidas</p>
+  </div>
 </div>

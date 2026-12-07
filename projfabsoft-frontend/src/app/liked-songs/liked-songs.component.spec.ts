@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { LikedSongsComponent } from './liked-songs.component';
 
 describe('LikedSongsComponent', () => {
@@ -8,7 +9,8 @@ describe('LikedSongsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LikedSongsComponent]
+      imports: [LikedSongsComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
     })
     .compileComponents();
 

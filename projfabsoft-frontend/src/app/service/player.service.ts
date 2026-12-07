@@ -1,46 +1,82 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Faixa } from '../model/faixa';
+import { Musica } from '../model/musica';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PlayerService {
-  private musicaTocandoSubject = new BehaviorSubject<Faixa | null>(null);
+  private musicaTocandoSubject = new BehaviorSubject<Musica | null>(null);
   musicaTocando$ = this.musicaTocandoSubject.asObservable();
 
-  private likedSongsSubject = new BehaviorSubject<Faixa[]>(this.carregarCurtidas());
-  likedSongs$ = this.likedSongsSubject.asObservable();
+  // guarda só os ids das músicas curtidas
+  private curtidasSubject = new BehaviorSubject<number[]>([]);
+  curtidas$ = this.curtidasSubject.asObservable();
 
-  setMusicaTocando(faixa: Faixa) {
-    this.musicaTocandoSubject.next(faixa);
+  private fila: Musica[] = [];
+
+  // chamado quando o usuário entra no player
+  iniciar() {
+    this.fila = [];
+    this.musicaTocandoSubject.next(null);
+    this.carregarCurtidas();
   }
 
-  estaCurtida(faixa: Faixa): boolean {
-    return this.likedSongsSubject.value.some(f => f.urlAudio === faixa.urlAudio);
-  }
-
-  curtir(faixa: Faixa) {
-    if (this.estaCurtida(faixa)) {
+  tocar(musica: Musica, lista: Musica[]) {
+    if (!musica.urlArquivo) {
       return;
     }
-    this.salvarCurtidas([...this.likedSongsSubject.value, faixa]);
+    this.fila = lista.filter(m => m.urlArquivo);
+    this.musicaTocandoSubject.next(musica);
   }
 
-  descurtir(faixa: Faixa) {
-    this.salvarCurtidas(this.likedSongsSubject.value.filter(f => f.urlAudio !== faixa.urlAudio));
+  proxima() {
+    this.mudarMusica(1);
   }
 
-  private salvarCurtidas(lista: Faixa[]) {
-    localStorage.setItem('musicasCurtidas', JSON.stringify(lista));
-    this.likedSongsSubject.next(lista);
+  anterior() {
+    this.mudarMusica(-1);
   }
 
-  private carregarCurtidas(): Faixa[] {
-    try {
-      return JSON.parse(localStorage.getItem('musicasCurtidas') || '[]');
-    } catch {
-      return [];
+  estaCurtida(musica: Musica): boolean {
+    return this.curtidasSubject.value.includes(musica.id);
+  }
+
+  curtir(musica: Musica) {
+    if (!this.estaCurtida(musica)) {
+      this.salvarCurtidas([...this.curtidasSubject.value, musica.id]);
     }
+  }
+
+  descurtir(musica: Musica) {
+    this.salvarCurtidas(this.curtidasSubject.value.filter(id => id !== musica.id));
+  }
+
+  private mudarMusica(passo: number) {
+    const atual = this.musicaTocandoSubject.value;
+    if (!atual || this.fila.length === 0) {
+      return;
+    }
+    const posicao = this.fila.findIndex(m => m.id === atual.id);
+    const nova = (posicao + passo + this.fila.length) % this.fila.length;
+    this.musicaTocandoSubject.next(this.fila[nova]);
+  }
+
+  // cada usuário tem a sua lista de curtidas no navegador
+  private chaveCurtidas(): string {
+    return 'curtidas-' + localStorage.getItem('currentUserId');
+  }
+
+  private carregarCurtidas() {
+    try {
+      this.curtidasSubject.next(JSON.parse(localStorage.getItem(this.chaveCurtidas()) || '[]'));
+    } catch {
+      this.curtidasSubject.next([]);
+    }
+  }
+
+  private salvarCurtidas(ids: number[]) {
+    localStorage.setItem(this.chaveCurtidas(), JSON.stringify(ids));
+    this.curtidasSubject.next(ids);
   }
 }
