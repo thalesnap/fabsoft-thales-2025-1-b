@@ -15,9 +15,9 @@ describe('PlayerService', () => {
   }
 
   const musicas = [
-    criarMusica(1, '/musicas/a.mp3'),
+    criarMusica(1, 'https://exemplo.com/a.mp3'),
     criarMusica(2, null),
-    criarMusica(3, '/musicas/c.mp3')
+    criarMusica(3, 'https://exemplo.com/c.mp3')
   ];
 
   beforeEach(() => {
@@ -36,10 +36,11 @@ describe('PlayerService', () => {
     service.curtir(musicas[0]);
     service.curtir(musicas[0]);
 
-    let curtidas: number[] = [];
-    service.curtidas$.subscribe(ids => curtidas = ids);
+    let curtidas: Musica[] = [];
+    service.curtidas$.subscribe(lista => curtidas = lista);
 
-    expect(curtidas).toEqual([1]);
+    expect(curtidas.length).toBe(1);
+    expect(curtidas[0].id).toBe(1);
   });
 
   it('deve remover a música ao descurtir', () => {
@@ -58,7 +59,15 @@ describe('PlayerService', () => {
     expect(service.estaCurtida(musicas[0])).toBeFalse();
   });
 
-  it('não deve tocar música sem arquivo', () => {
+  it('as curtidas continuam depois de entrar de novo', () => {
+    service.curtir(musicas[0]);
+
+    service.iniciar();
+
+    expect(service.estaCurtida(musicas[0])).toBeTrue();
+  });
+
+  it('não deve tocar música sem prévia', () => {
     let tocando = null as Musica | null;
     service.musicaTocando$.subscribe(m => tocando = m);
 
@@ -67,7 +76,7 @@ describe('PlayerService', () => {
     expect(tocando).toBeNull();
   });
 
-  it('próxima deve pular as músicas sem arquivo', () => {
+  it('próxima deve pular as músicas sem prévia', () => {
     let tocando = null as Musica | null;
     service.musicaTocando$.subscribe(m => tocando = m);
 

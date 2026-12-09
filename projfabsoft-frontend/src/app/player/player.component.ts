@@ -3,8 +3,8 @@ import { NgIf } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from '@angular/router';
 import { PlayerService } from '../service/player.service';
+import { DeezerService } from '../service/deezer.service';
 import { Musica } from '../model/musica';
-import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-player',
@@ -14,11 +14,13 @@ import { environment } from '../../environments/environment';
 })
 export class PlayerComponent {
   musicaTocando: Musica | null = null;
+  private jaRenovou: boolean = false;
 
   @ViewChild('audioPlayer') audioPlayer!: ElementRef<HTMLAudioElement>;
 
   constructor(
     private playerService: PlayerService,
+    private deezerService: DeezerService,
     private router: Router
   ) {
     this.playerService.iniciar();
@@ -26,18 +28,30 @@ export class PlayerComponent {
       .pipe(takeUntilDestroyed())
       .subscribe(musica => {
         this.musicaTocando = musica;
+        this.jaRenovou = false;
         if (musica && this.audioPlayer) {
-          setTimeout(() => {
-            this.audioPlayer.nativeElement.load();
-            // dá erro se a pessoa trocar de música muito rápido, pode ignorar
-            this.audioPlayer.nativeElement.play().catch(() => {});
-          }, 0);
+          this.iniciarAudio();
         }
       });
   }
 
   get urlAudio() {
-    return environment.apiUrl + (this.musicaTocando?.urlArquivo ?? '');
+    return this.musicaTocando?.urlArquivo ?? '';
+  }
+
+  // o link da prévia vence depois de um tempo, então pede um novo (só uma vez por música)
+  renovarLink() {
+    if (!this.musicaTocando || this.jaRenovou) {
+      return;
+    }
+    this.jaRenovou = true;
+    const musica = this.musicaTocando;
+    this.deezerService.getMusica(musica.id).subscribe(atualizada => {
+      musica.urlArquivo = atualizada.urlArquivo;
+      if (this.musicaTocando === musica) {
+        this.iniciarAudio();
+      }
+    });
   }
 
   anterior() {
@@ -51,5 +65,13 @@ export class PlayerComponent {
   sair() {
     localStorage.removeItem('currentUserId');
     this.router.navigate(['/']);
+  }
+
+  private iniciarAudio() {
+    setTimeout(() => {
+      this.audioPlayer.nativeElement.load();
+      // dá erro se a pessoa trocar de música muito rápido, pode ignorar
+      this.audioPlayer.nativeElement.play().catch(() => {});
+    }, 0);
   }
 }

@@ -2,10 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MusicaService } from '../service/musica.service';
-import { PlaylistService } from '../service/playlist.service';
+import { Subscription } from 'rxjs';
+import { DeezerService } from '../service/deezer.service';
 import { PlayerService } from '../service/player.service';
 import { Musica } from '../model/musica';
+import { Genero } from '../model/genero';
 import { Playlist } from '../model/playlist';
 
 @Component({
@@ -17,16 +18,20 @@ import { Playlist } from '../model/playlist';
 export class PlayerHomeComponent implements OnInit {
   musicas: Musica[] = [];
   playlists: Playlist[] = [];
-  generos: string[] = [];
+  generos: Genero[] = [];
+  playlistAberta: Playlist | null = null;
   musicaTocando: Musica | null = null;
+  modo: 'musicas' | 'playlists' = 'musicas';
   termoBusca: string = '';
-  generoSelecionado: string = '';
-  carregando: boolean = true;
+  generoSelecionado: Genero | null = null;
+  carregando: boolean = false;
   erro: string = '';
 
+  private timer: any;
+  private busca: Subscription | null = null;
+
   constructor(
-    private musicaService: MusicaService,
-    private playlistService: PlaylistService,
+    private deezerService: DeezerService,
     private playerService: PlayerService
   ) {
     this.playerService.musicaTocando$
@@ -35,47 +40,83 @@ export class PlayerHomeComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.musicaService.getMusicas().subscribe({
+    this.deezerService.getGeneros().subscribe(generos => {
+      this.generos = generos;
+    });
+    this.carregar();
+  }
+
+  // busca na Deezer pelo que está escolhido na tela
+  carregar() {
+    const termo = this.termoBusca.trim();
+    this.carregando = true;
+    this.erro = '';
+    this.busca?.unsubscribe();
+
+    if (this.modo === 'musicas') {
+      const chamada = termo
+        ? this.deezerService.buscarMusicas(termo)
+        : this.deezerService.getMusicas(this.generoSelecionado?.id ?? 0);
+      this.busca = chamada.subscribe({
+        next: musicas => {
+          this.musicas = musicas;
+          this.carregando = false;
+        },
+        error: () => this.mostrarErro()
+      });
+    } else {
+      this.busca = this.deezerService.getPlaylists(termo).subscribe({
+        next: playlists => {
+          this.playlists = playlists;
+          this.carregando = false;
+        },
+        error: () => this.mostrarErro()
+      });
+    }
+  }
+
+  // chamado enquanto digita, espera um pouco para não buscar a cada letra
+  buscar() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.generoSelecionado = null;
+      this.playlistAberta = null;
+      this.carregar();
+    }, 400);
+  }
+
+  mudarModo(modo: 'musicas' | 'playlists') {
+    this.modo = modo;
+    this.playlistAberta = null;
+    this.carregar();
+  }
+
+  selecionarGenero(genero: Genero | null) {
+    this.generoSelecionado = genero;
+    this.termoBusca = '';
+    this.carregar();
+  }
+
+  abrirPlaylist(playlist: Playlist) {
+    this.playlistAberta = playlist;
+    this.carregando = true;
+    this.erro = '';
+    this.busca?.unsubscribe();
+    this.busca = this.deezerService.getMusicasDaPlaylist(playlist.id).subscribe({
       next: musicas => {
         this.musicas = musicas;
-        this.generos = [...new Set(musicas.map(m => m.genero?.nome ?? ''))]
-          .filter(g => g)
-          .sort((a, b) => a.localeCompare(b));
         this.carregando = false;
       },
-      error: () => {
-        this.erro = 'Não foi possível carregar as músicas. O backend está rodando?';
-        this.carregando = false;
-      }
-    });
-    this.playlistService.getPlaylists().subscribe(playlists => {
-      this.playlists = playlists;
+      error: () => this.mostrarErro()
     });
   }
 
-  // busca por música, artista, gênero ou nome de playlist
-  get musicasFiltradas(): Musica[] {
-    const termo = this.normalizar(this.termoBusca);
-    const idsDasPlaylists = this.playlists
-      .filter(p => termo && this.normalizar(p.nome).includes(termo))
-      .flatMap(p => p.musicas.map(m => m.id));
-
-    return this.musicas.filter(m => {
-      if (this.generoSelecionado && m.genero?.nome !== this.generoSelecionado) {
-        return false;
-      }
-      if (!termo) {
-        return true;
-      }
-      return this.normalizar(m.nome).includes(termo)
-        || this.normalizar(m.artista?.nome ?? '').includes(termo)
-        || this.normalizar(m.genero?.nome ?? '').includes(termo)
-        || idsDasPlaylists.includes(m.id);
-    });
+  voltarParaPlaylists() {
+    this.playlistAberta = null;
   }
 
   tocar(musica: Musica) {
-    this.playerService.tocar(musica, this.musicasFiltradas);
+    this.playerService.tocar(musica, this.musicas);
   }
 
   estaCurtida(musica: Musica) {
@@ -90,8 +131,14 @@ export class PlayerHomeComponent implements OnInit {
     }
   }
 
-  // tira acento e maiúscula para "legiao" achar "Legião"
-  private normalizar(texto: string): string {
-    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  formatarDuracao(segundos: number): string {
+    const minutos = Math.floor(segundos / 60);
+    const resto = segundos % 60;
+    return minutos + ':' + (resto < 10 ? '0' : '') + resto;
+  }
+
+  private mostrarErro() {
+    this.erro = 'Não foi possível carregar da Deezer. O backend está rodando e com internet?';
+    this.carregando = false;
   }
 }
