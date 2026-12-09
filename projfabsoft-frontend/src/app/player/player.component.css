@@ -81,6 +81,21 @@
   color: #fff;
 }
 
+.faixa-atual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.capa-barra {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .info-musica {
   display: flex;
   flex-direction: column;
@@ -161,7 +176,7 @@
     padding: 12px 16px;
   }
 
-  .info-musica {
+  .faixa-atual {
     display: none;
   }
 }

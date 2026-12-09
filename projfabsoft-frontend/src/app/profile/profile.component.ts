@@ -19,7 +19,7 @@ export class ProfileComponent implements OnInit {
   ) {
     this.playerService.curtidas$
       .pipe(takeUntilDestroyed())
-      .subscribe(ids => this.totalCurtidas = ids.length);
+      .subscribe(lista => this.totalCurtidas = lista.length);
   }
 
   ngOnInit() {

@@ -1,7 +1,7 @@
 <h2 class="pagina-titulo">Músicas Curtidas</h2>
 <p class="pagina-subtitulo">{{ musicasCurtidas.length }} músicas</p>
 
-<p class="mensagem-vazia" *ngIf="!carregando && musicasCurtidas.length === 0">
+<p class="mensagem-vazia" *ngIf="musicasCurtidas.length === 0">
   Você ainda não curtiu nenhuma música. Clique no coração em qualquer música da tela inicial.
 </p>
 
@@ -11,6 +11,7 @@
       <th>Música</th>
       <th>Artista</th>
       <th class="col-album">Álbum</th>
+      <th class="col-duracao">Duração</th>
       <th></th>
     </tr>
   </thead>
@@ -18,11 +19,15 @@
     <tr *ngFor="let musica of musicasCurtidas" (click)="tocar(musica)"
       [class.selecionada]="musica.id === musicaTocando?.id" [class.sem-audio]="!musica.urlArquivo">
       <td>
-        <span class="nome-musica">{{ musica.nome }}</span>
-        <span class="aviso-sem-audio" *ngIf="!musica.urlArquivo">sem áudio</span>
+        <div class="celula-musica">
+          <img class="capa-musica" *ngIf="musica.capa" [src]="musica.capa" alt="">
+          <span class="nome-musica">{{ musica.nome }}</span>
+          <span class="aviso-sem-audio" *ngIf="!musica.urlArquivo">sem prévia</span>
+        </div>
       </td>
       <td>{{ musica.artista?.nome }}</td>
       <td class="col-album">{{ musica.album }}</td>
+      <td class="col-duracao">{{ formatarDuracao(musica.duracao) }}</td>
       <td class="acoes">
         <button type="button" class="btn-curtir curtida" title="Remover das curtidas"
           (click)="descurtirMusica(musica); $event.stopPropagation()">

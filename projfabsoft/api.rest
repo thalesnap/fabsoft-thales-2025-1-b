@@ -149,3 +149,25 @@ Content-Type: application/json
 
 ### API PLAYLIST - DELETE
 DELETE http://localhost:8080/api/v1/playlists/1
+
+
+### API DEEZER - MAIS TOCADAS
+GET http://localhost:8080/api/v1/deezer/top
+
+### API DEEZER - MAIS TOCADAS DE UM GENERO (152 = Rock)
+GET http://localhost:8080/api/v1/deezer/top?genero=152
+
+### API DEEZER - BUSCAR MUSICAS
+GET http://localhost:8080/api/v1/deezer/busca?q=queen
+
+### API DEEZER - GENEROS
+GET http://localhost:8080/api/v1/deezer/generos
+
+### API DEEZER - PLAYLISTS (sem q traz as mais ouvidas)
+GET http://localhost:8080/api/v1/deezer/playlists?q=rock
+
+### API DEEZER - MUSICAS DE UMA PLAYLIST
+GET http://localhost:8080/api/v1/deezer/playlists/908622995
+
+### API DEEZER - UMA MUSICA
+GET http://localhost:8080/api/v1/deezer/faixas/3135556

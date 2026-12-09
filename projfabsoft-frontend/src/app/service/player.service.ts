@@ -9,8 +9,7 @@ export class PlayerService {
   private musicaTocandoSubject = new BehaviorSubject<Musica | null>(null);
   musicaTocando$ = this.musicaTocandoSubject.asObservable();
 
-  // guarda só os ids das músicas curtidas
-  private curtidasSubject = new BehaviorSubject<number[]>([]);
+  private curtidasSubject = new BehaviorSubject<Musica[]>([]);
   curtidas$ = this.curtidasSubject.asObservable();
 
   private fila: Musica[] = [];
@@ -39,17 +38,17 @@ export class PlayerService {
   }
 
   estaCurtida(musica: Musica): boolean {
-    return this.curtidasSubject.value.includes(musica.id);
+    return this.curtidasSubject.value.some(m => m.id === musica.id);
   }
 
   curtir(musica: Musica) {
     if (!this.estaCurtida(musica)) {
-      this.salvarCurtidas([...this.curtidasSubject.value, musica.id]);
+      this.salvarCurtidas([...this.curtidasSubject.value, musica]);
     }
   }
 
   descurtir(musica: Musica) {
-    this.salvarCurtidas(this.curtidasSubject.value.filter(id => id !== musica.id));
+    this.salvarCurtidas(this.curtidasSubject.value.filter(m => m.id !== musica.id));
   }
 
   private mudarMusica(passo: number) {
@@ -64,7 +63,7 @@ export class PlayerService {
 
   // cada usuário tem a sua lista de curtidas no navegador
   private chaveCurtidas(): string {
-    return 'curtidas-' + localStorage.getItem('currentUserId');
+    return 'musicasCurtidas-' + localStorage.getItem('currentUserId');
   }
 
   private carregarCurtidas() {
@@ -75,8 +74,8 @@ export class PlayerService {
     }
   }
 
-  private salvarCurtidas(ids: number[]) {
-    localStorage.setItem(this.chaveCurtidas(), JSON.stringify(ids));
-    this.curtidasSubject.next(ids);
+  private salvarCurtidas(lista: Musica[]) {
+    localStorage.setItem(this.chaveCurtidas(), JSON.stringify(lista));
+    this.curtidasSubject.next(lista);
   }
 }

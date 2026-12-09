@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { LikedSongsComponent } from './liked-songs.component';
 
 describe('LikedSongsComponent', () => {
@@ -9,8 +7,7 @@ describe('LikedSongsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LikedSongsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      imports: [LikedSongsComponent]
     })
     .compileComponents();
 
@@ -21,5 +18,9 @@ describe('LikedSongsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('formata a duração em minutos e segundos', () => {
+    expect(component.formatarDuracao(65)).toBe('1:05');
   });
 });

@@ -1,7 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MusicaService } from '../service/musica.service';
 import { PlayerService } from '../service/player.service';
 import { Musica } from '../model/musica';
 
@@ -11,36 +10,17 @@ import { Musica } from '../model/musica';
   templateUrl: './liked-songs.component.html',
   styleUrl: './liked-songs.component.css'
 })
-export class LikedSongsComponent implements OnInit {
-  musicas: Musica[] = [];
-  idsCurtidos: number[] = [];
+export class LikedSongsComponent {
+  musicasCurtidas: Musica[] = [];
   musicaTocando: Musica | null = null;
-  carregando: boolean = true;
 
-  constructor(
-    private musicaService: MusicaService,
-    private playerService: PlayerService
-  ) {
+  constructor(private playerService: PlayerService) {
     this.playerService.curtidas$
       .pipe(takeUntilDestroyed())
-      .subscribe(ids => this.idsCurtidos = ids);
+      .subscribe(lista => this.musicasCurtidas = lista);
     this.playerService.musicaTocando$
       .pipe(takeUntilDestroyed())
       .subscribe(musica => this.musicaTocando = musica);
-  }
-
-  ngOnInit() {
-    this.musicaService.getMusicas().subscribe({
-      next: musicas => {
-        this.musicas = musicas;
-        this.carregando = false;
-      },
-      error: () => this.carregando = false
-    });
-  }
-
-  get musicasCurtidas(): Musica[] {
-    return this.musicas.filter(m => this.idsCurtidos.includes(m.id));
   }
 
   tocar(musica: Musica) {
@@ -49,5 +29,11 @@ export class LikedSongsComponent implements OnInit {
 
   descurtirMusica(musica: Musica) {
     this.playerService.descurtir(musica);
+  }
+
+  formatarDuracao(segundos: number): string {
+    const minutos = Math.floor(segundos / 60);
+    const resto = segundos % 60;
+    return minutos + ':' + (resto < 10 ? '0' : '') + resto;
   }
 }
